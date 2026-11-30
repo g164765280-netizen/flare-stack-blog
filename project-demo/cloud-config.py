@@ -2,11 +2,11 @@
 import json
 import os
 from pathlib import Path
-import re
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 NAME = "rs-agent-expert-blog"
+HOSTNAME = "expert.1026.online"
 
 
 def call(path, data=None):
@@ -37,14 +37,15 @@ if __name__ == "__main__":
     databases = call(f"d1/database?name={NAME}")
     existing = next((database for database in databases if database["name"] == NAME), None)
     database = existing or call("d1/database", {"name": NAME})
-    subdomain = call("workers/subdomain").get("subdomain", "")
-    if not re.fullmatch("[a-z0-9-]+", subdomain):
-        raise SystemExit("Configure the account's workers.dev subdomain before deploying.")
+    domains = call(f"workers/domains?hostname={HOSTNAME}")
+    if any(domain["service"] != NAME for domain in domains):
+        raise SystemExit("The expert hostname is already assigned to another Worker.")
     config = {
         "name": NAME,
         "main": "worker.mjs",
         "compatibility_date": "2026-02-17",
-        "workers_dev": True,
+        "workers_dev": False,
+        "routes": [{"pattern": HOSTNAME, "custom_domain": True}],
         "preview_urls": False,
         "d1_databases": [{"binding": "EXPERT_DB", "database_name": NAME, "database_id": database["uuid"]}],
         "ai": {"binding": "AI"},
@@ -52,4 +53,4 @@ if __name__ == "__main__":
     }
     Path(__file__).with_name("wrangler.deploy.json").write_text(json.dumps(config, indent=2))
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-        print(f"endpoint=https://{NAME}.{subdomain}.workers.dev", file=output)
+        print(f"endpoint=https://{HOSTNAME}", file=output)

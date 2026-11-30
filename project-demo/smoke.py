@@ -12,17 +12,23 @@ question = "S2C 异源变化检测中，对比损失如何训练？请同时给�
 
 
 def call(path, *, ask=False, authenticated=True):
-    headers = {"Authorization": f"Bearer {token}"} if authenticated else {}
+    headers = {"User-Agent": "RS-Agent-Cloud-Verification/1.0"}
+    if authenticated:
+        headers["Authorization"] = f"Bearer {token}"
     data = None
     if ask:
         data = json.dumps({"question": question, "scope": "all"}).encode()
         headers["Content-Type"] = "application/json"
     request = Request(base + path, data=data, headers=headers)
-    with urlopen(request, timeout=90) as response:
-        return json.load(response)
+    try:
+        with urlopen(request, timeout=90) as response:
+            return json.load(response)
+    except HTTPError as error:
+        error.add_note(error.read(400).decode(errors="replace"))
+        raise
 
 
-for attempt in range(6):
+for attempt in range(12):
     try:
         assert call("/healthz") == {"status": "ready", "sources": {"paper": 2, "code": 5}}
         try:
@@ -35,9 +41,9 @@ for attempt in range(6):
         result = call("/v1/search", ask=True)
         break
     except (URLError, AssertionError):
-        if attempt == 5:
+        if attempt == 11:
             raise
-        sleep(6)
+        sleep(10)
 
 sources = result["sources"]
 assert any(re.fullmatch(r"https://arxiv\.org/pdf/2502\.12604v1#page=\d+", s["url"]) for s in sources if s["kind"] == "paper")

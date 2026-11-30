@@ -4,18 +4,15 @@ import {
   projectDemoError,
   proxyProjectDemo,
 } from "@/features/project-demo/proxy.server";
-import { createApiContext } from "@/lib/orpc/create-context";
+import { getDb } from "@/lib/db";
 
 export const Route = createFileRoute("/api/project-demo")({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
         try {
-          const { auth } = createApiContext(
-            request.headers,
-            context.env,
-            context.executionCtx,
-          );
+          const { getAuth } = await import("@/lib/auth/auth.server");
+          const auth = getAuth({ db: getDb(context.env), env: context.env });
           const session = await auth.api.getSession({
             headers: request.headers,
           });
