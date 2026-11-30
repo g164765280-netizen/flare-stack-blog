@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  BookOpen,
   FileText,
   Home,
   Image as ImageIcon,
@@ -105,6 +106,12 @@ export function SideBar({
       icon: Link2,
       label: m.admin_sidebar_friend_links(),
       exact: false,
+    },
+    {
+      path: "/admin/project-demo",
+      icon: BookOpen,
+      label: "项目演示",
+      exact: true,
     },
     {
       path: "/admin/settings",

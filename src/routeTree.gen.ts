@@ -29,9 +29,11 @@ import { Route as PublicUnsubscribeRouteImport } from './routes/_public/unsubscr
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSplatRouteImport } from './routes/admin/$'
 import { Route as AdminPostsRouteRouteImport } from './routes/admin/posts/route'
+import { Route as AdminProjectDemoRouteImport } from './routes/admin/project-demo'
 import { Route as AdminSettingsRouteRouteImport } from './routes/admin/settings/route'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ApiAuthRouteImport } from './routes/api.auth'
+import { Route as ApiProjectDemoRouteImport } from './routes/api.project-demo'
 import { Route as ApiSendRouteImport } from './routes/api.send'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as PublicAuthForgotPasswordRouteImport } from './routes/_public/_auth/forgot-password'
@@ -154,6 +156,11 @@ const AdminPostsRouteRoute = AdminPostsRouteRouteImport.update({
   path: '/posts',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminProjectDemoRoute = AdminProjectDemoRouteImport.update({
+  id: '/project-demo',
+  path: '/project-demo',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminSettingsRouteRoute = AdminSettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -167,6 +174,11 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 const ApiAuthRoute = ApiAuthRouteImport.update({
   id: '/api/auth',
   path: '/api/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProjectDemoRoute = ApiProjectDemoRouteImport.update({
+  id: '/api/project-demo',
+  path: '/api/project-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSendRoute = ApiSendRouteImport.update({
@@ -313,8 +325,10 @@ export interface FileRoutesByFullPath {
   '/search': typeof PublicSearchRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
+  '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
+  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/admin/': typeof AdminIndexRoute
@@ -356,8 +370,10 @@ export interface FileRoutesByTo {
   '/search': typeof PublicSearchRoute
   '/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
+  '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
+  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/admin': typeof AdminIndexRoute
@@ -404,8 +420,10 @@ export interface FileRoutesById {
   '/_public/search': typeof PublicSearchRoute
   '/_public/unsubscribe': typeof PublicUnsubscribeRoute
   '/admin/$': typeof AdminSplatRoute
+  '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
+  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/_public/': typeof PublicIndexRoute
@@ -453,8 +471,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/unsubscribe'
     | '/admin/$'
+    | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
+    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/admin/'
@@ -496,8 +516,10 @@ export interface FileRouteTypes {
     | '/search'
     | '/unsubscribe'
     | '/admin/$'
+    | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
+    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/admin'
@@ -543,8 +565,10 @@ export interface FileRouteTypes {
     | '/_public/search'
     | '/_public/unsubscribe'
     | '/admin/$'
+    | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
+    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/_public/'
@@ -585,6 +609,7 @@ export interface RootRouteChildren {
   StatsDotjsRoute: typeof StatsDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiAuthRoute: typeof ApiAuthRouteWithChildren
+  ApiProjectDemoRoute: typeof ApiProjectDemoRoute
   ApiSendRoute: typeof ApiSendRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
 }
@@ -731,6 +756,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPostsRouteRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/project-demo': {
+      id: '/admin/project-demo'
+      path: '/project-demo'
+      fullPath: '/admin/project-demo'
+      preLoaderRoute: typeof AdminProjectDemoRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -750,6 +782,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth'
       fullPath: '/api/auth'
       preLoaderRoute: typeof ApiAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/project-demo': {
+      id: '/api/project-demo'
+      path: '/api/project-demo'
+      fullPath: '/api/project-demo'
+      preLoaderRoute: typeof ApiProjectDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/send': {
@@ -1042,6 +1081,7 @@ interface AdminRouteRouteChildren {
   AdminPostsRouteRoute: typeof AdminPostsRouteRouteWithChildren
   AdminSettingsRouteRoute: typeof AdminSettingsRouteRouteWithChildren
   AdminSplatRoute: typeof AdminSplatRoute
+  AdminProjectDemoRoute: typeof AdminProjectDemoRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminFriendLinksIndexRoute: typeof AdminFriendLinksIndexRoute
   AdminMediaIndexRoute: typeof AdminMediaIndexRoute
@@ -1051,6 +1091,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminPostsRouteRoute: AdminPostsRouteRouteWithChildren,
   AdminSettingsRouteRoute: AdminSettingsRouteRouteWithChildren,
   AdminSplatRoute: AdminSplatRoute,
+  AdminProjectDemoRoute: AdminProjectDemoRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminFriendLinksIndexRoute: AdminFriendLinksIndexRoute,
   AdminMediaIndexRoute: AdminMediaIndexRoute,
@@ -1083,6 +1124,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatsDotjsRoute: StatsDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiAuthRoute: ApiAuthRouteWithChildren,
+  ApiProjectDemoRoute: ApiProjectDemoRoute,
   ApiSendRoute: ApiSendRoute,
   ImagesSplatRoute: ImagesSplatRoute,
 }

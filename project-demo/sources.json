@@ -1,0 +1,9 @@
+[
+  {"id":"s2c-pdf","kind":"paper","title":"S2C · Learning Noise-Resistant Differences for Unsupervised Change Detection in Multimodal Remote Sensing Images","arxiv":"2502.12604v1"},
+  {"id":"bit-pdf","kind":"paper","title":"BIT · Remote Sensing Image Change Detection with Transformers","arxiv":"2103.00208v3"},
+  {"id":"s2c-readme","kind":"code","title":"S2C · 仓库说明","repo":"DingLei14/S2C","commit":"7bcec8658af25bfed87bc0be2109c74e5106a677","path":"readme.md"},
+  {"id":"s2c-training","kind":"code","title":"S2C · 异源数据训练","repo":"DingLei14/S2C","commit":"7bcec8658af25bfed87bc0be2109c74e5106a677","path":"train_S2C_Het.py"},
+  {"id":"s2c-loss","kind":"code","title":"S2C · 训练损失","repo":"DingLei14/S2C","commit":"7bcec8658af25bfed87bc0be2109c74e5106a677","path":"utils/loss.py"},
+  {"id":"bit-readme","kind":"code","title":"BIT · 仓库说明","repo":"justchenhao/BIT_CD","commit":"adcd7aea6f234586ffffdd4e9959404f96271711","path":"README.md"},
+  {"id":"bit-networks","kind":"code","title":"BIT · Transformer 网络实现","repo":"justchenhao/BIT_CD","commit":"adcd7aea6f234586ffffdd4e9959404f96271711","path":"models/networks.py"}
+]
