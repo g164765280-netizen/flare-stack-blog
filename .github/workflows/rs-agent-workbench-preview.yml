@@ -45,3 +45,7 @@ jobs:
           chmod 700 "$RUNNER_TEMP"
           (umask 077; node -e 'process.stdout.write(JSON.stringify({PREVIEW_PASSWORD: process.env.PREVIEW_PASSWORD}))' > "$secret_file")
           wrangler deploy --keep-vars --config "$config" --secrets-file "$secret_file"
+      - name: Verify real cloud retrieval, model, and memory
+        env:
+          PREVIEW_PASSWORD: ${{ secrets.RS_WORKBENCH_PREVIEW_PASSWORD }}
+        run: python3 deploy/cloudflare/verify-preview.py
