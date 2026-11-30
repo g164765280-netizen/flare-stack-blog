@@ -54,6 +54,9 @@ for source in sources:
 
 started = monotonic()
 answer = call("/v1/ask", ask=True)
-assert answer["mode"] == "generated" and "[1]" in answer["answer"], answer.get("notice", "No grounded answer")
+assert answer["mode"] == "generated", answer.get("notice", "No grounded answer")
+cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer["answer"])}
+assert cited and all(1 <= n <= len(answer["sources"]) for n in cited), "Invalid source references"
+assert {"paper", "code"} == {answer["sources"][n - 1]["kind"] for n in cited}, "The answer must cite paper and code"
 print(f"Cloud generation verified in {monotonic() - started:.2f} s with {answer['model']}.")
 print(answer["answer"])

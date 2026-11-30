@@ -84,6 +84,11 @@ jobs:
                   for trigger in triggers:
                       connection = trigger.get("repo_connection") or {}
                       print("Git build:", connection.get("provider_account_name"), connection.get("repo_name"), trigger.get("branch_includes"), trigger.get("build_command"), trigger.get("deploy_command"))
+          build_logs = call("builds/builds/2de6692e-16c8-44a2-b931-9bb33caf7dbc/logs")
+          for line in build_logs.get("lines", [])[-25:]:
+              message = str(line[-1])
+              if "error" in message.lower() or "fail" in message.lower():
+                  print("Preview build:", message)
           PY
       - name: Verify real cloud evidence and generated answer
         env:
@@ -92,3 +97,29 @@ jobs:
         run: |
           printf 'Expert endpoint: %s\n' "$EXPERT_ENDPOINT"
           python project-demo/smoke.py
+      - name: Connect the existing production blog to the verified expert
+        if: vars.RS_EXPERT_CONNECT_BLOG == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RS_EXPERT_TOKEN: ${{ secrets.RS_EXPERT_TOKEN }}
+          EXPERT_ENDPOINT: ${{ steps.cloud.outputs.endpoint }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          umask 077
+          PYTHONPATH=project-demo python - <<'PY'
+          from importlib import import_module
+          import json
+          import os
+          from pathlib import Path
+          call = import_module("cloud-config").call
+          domains = call("workers/domains?hostname=1026.online")
+          assert any(d["service"] == "flare-stack-blog" and d.get("enabled", True) for d in domains)
+          data = {key: os.environ[value] for key, value in [
+              ("RS_EXPERT_URL", "EXPERT_ENDPOINT"),
+              ("RS_EXPERT_TOKEN", "RS_EXPERT_TOKEN"),
+          ]}
+          Path(os.environ["RUNNER_TEMP"], "blog-expert-secrets.json").write_text(json.dumps(data))
+          PY
+          npm exec --yes --package=wrangler@4.169.1 -- wrangler secret bulk "$RUNNER_TEMP/blog-expert-secrets.json" --name flare-stack-blog
+          rm -f "$RUNNER_TEMP/blog-expert-secrets.json"

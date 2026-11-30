@@ -93,6 +93,8 @@ export default {
         });
         const answer = output?.choices?.[0]?.message?.content ?? output?.response;
         if (typeof answer !== "string" || !answer.trim() || output?.choices?.[0]?.finish_reason === "length") throw new Error("Incomplete answer");
+        const citations = [...answer.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]));
+        if (!citations.length || citations.some((citation) => citation < 1 || citation > sources.length)) throw new Error("Unverifiable answer citations");
         return reply({ ...base, mode: "generated", answer, model, generation_ms: Math.max(0, Math.round(performance.now() - generation)) });
       } catch (error) {
         console.warn("Expert inference unavailable", error instanceof Error ? error.message : "Unknown failure");
