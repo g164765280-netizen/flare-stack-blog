@@ -33,7 +33,6 @@ import { Route as AdminProjectDemoRouteImport } from './routes/admin/project-dem
 import { Route as AdminSettingsRouteRouteImport } from './routes/admin/settings/route'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ApiAuthRouteImport } from './routes/api.auth'
-import { Route as ApiProjectDemoRouteImport } from './routes/api.project-demo'
 import { Route as ApiSendRouteImport } from './routes/api.send'
 import { Route as ImagesSplatRouteImport } from './routes/images.$'
 import { Route as PublicAuthForgotPasswordRouteImport } from './routes/_public/_auth/forgot-password'
@@ -54,6 +53,7 @@ import { Route as AdminSettingsMutedUsersRouteImport } from './routes/admin/sett
 import { Route as AdminSettingsNotificationsRouteImport } from './routes/admin/settings/notifications'
 import { Route as AdminSettingsSiteRouteImport } from './routes/admin/settings/site'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
+import { Route as ApiProjectDemoOpenRouteImport } from './routes/api.project-demo.open'
 import { Route as AdminPostsEditIdRouteRouteImport } from './routes/admin/posts/edit.$id/route'
 import { Route as AdminPostsEditIdIndexRouteImport } from './routes/admin/posts/edit.$id/index'
 import { Route as AdminPostsEditIdHistoryRouteImport } from './routes/admin/posts/edit.$id/history'
@@ -176,11 +176,6 @@ const ApiAuthRoute = ApiAuthRouteImport.update({
   path: '/api/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectDemoRoute = ApiProjectDemoRouteImport.update({
-  id: '/api/project-demo',
-  path: '/api/project-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiSendRoute = ApiSendRouteImport.update({
   id: '/api/send',
   path: '/api/send',
@@ -285,6 +280,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ApiAuthRoute,
 } as any)
+const ApiProjectDemoOpenRoute = ApiProjectDemoOpenRouteImport.update({
+  id: '/api/project-demo/open',
+  path: '/api/project-demo/open',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPostsEditIdRouteRoute = AdminPostsEditIdRouteRouteImport.update({
   id: '/edit/$id',
   path: '/edit/$id',
@@ -328,7 +328,6 @@ export interface FileRoutesByFullPath {
   '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
-  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/admin/': typeof AdminIndexRoute
@@ -346,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/project-demo/open': typeof ApiProjectDemoOpenRoute
   '/admin/friend-links/': typeof AdminFriendLinksIndexRoute
   '/admin/media/': typeof AdminMediaIndexRoute
   '/admin/posts/': typeof AdminPostsIndexRoute
@@ -373,7 +373,6 @@ export interface FileRoutesByTo {
   '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
-  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/admin': typeof AdminIndexRoute
@@ -391,6 +390,7 @@ export interface FileRoutesByTo {
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/project-demo/open': typeof ApiProjectDemoOpenRoute
   '/admin/friend-links': typeof AdminFriendLinksIndexRoute
   '/admin/media': typeof AdminMediaIndexRoute
   '/admin/posts': typeof AdminPostsIndexRoute
@@ -423,7 +423,6 @@ export interface FileRoutesById {
   '/admin/project-demo': typeof AdminProjectDemoRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth': typeof ApiAuthRouteWithChildren
-  '/api/project-demo': typeof ApiProjectDemoRoute
   '/api/send': typeof ApiSendRoute
   '/images/$': typeof ImagesSplatRoute
   '/_public/': typeof PublicIndexRoute
@@ -442,6 +441,7 @@ export interface FileRoutesById {
   '/admin/settings/notifications': typeof AdminSettingsNotificationsRoute
   '/admin/settings/site': typeof AdminSettingsSiteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/project-demo/open': typeof ApiProjectDemoOpenRoute
   '/admin/friend-links/': typeof AdminFriendLinksIndexRoute
   '/admin/media/': typeof AdminMediaIndexRoute
   '/admin/posts/': typeof AdminPostsIndexRoute
@@ -474,7 +474,6 @@ export interface FileRouteTypes {
     | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
-    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/admin/'
@@ -492,6 +491,7 @@ export interface FileRouteTypes {
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
+    | '/api/project-demo/open'
     | '/admin/friend-links/'
     | '/admin/media/'
     | '/admin/posts/'
@@ -519,7 +519,6 @@ export interface FileRouteTypes {
     | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
-    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/admin'
@@ -537,6 +536,7 @@ export interface FileRouteTypes {
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
+    | '/api/project-demo/open'
     | '/admin/friend-links'
     | '/admin/media'
     | '/admin/posts'
@@ -568,7 +568,6 @@ export interface FileRouteTypes {
     | '/admin/project-demo'
     | '/api/$'
     | '/api/auth'
-    | '/api/project-demo'
     | '/api/send'
     | '/images/$'
     | '/_public/'
@@ -587,6 +586,7 @@ export interface FileRouteTypes {
     | '/admin/settings/notifications'
     | '/admin/settings/site'
     | '/api/auth/$'
+    | '/api/project-demo/open'
     | '/admin/friend-links/'
     | '/admin/media/'
     | '/admin/posts/'
@@ -609,9 +609,9 @@ export interface RootRouteChildren {
   StatsDotjsRoute: typeof StatsDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiAuthRoute: typeof ApiAuthRouteWithChildren
-  ApiProjectDemoRoute: typeof ApiProjectDemoRoute
   ApiSendRoute: typeof ApiSendRoute
   ImagesSplatRoute: typeof ImagesSplatRoute
+  ApiProjectDemoOpenRoute: typeof ApiProjectDemoOpenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -784,13 +784,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/project-demo': {
-      id: '/api/project-demo'
-      path: '/api/project-demo'
-      fullPath: '/api/project-demo'
-      preLoaderRoute: typeof ApiProjectDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/send': {
       id: '/api/send'
       path: '/api/send'
@@ -930,6 +923,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof ApiAuthRoute
+    }
+    '/api/project-demo/open': {
+      id: '/api/project-demo/open'
+      path: '/api/project-demo/open'
+      fullPath: '/api/project-demo/open'
+      preLoaderRoute: typeof ApiProjectDemoOpenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/posts/edit/$id': {
       id: '/admin/posts/edit/$id'
@@ -1124,9 +1124,9 @@ const rootRouteChildren: RootRouteChildren = {
   StatsDotjsRoute: StatsDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiAuthRoute: ApiAuthRouteWithChildren,
-  ApiProjectDemoRoute: ApiProjectDemoRoute,
   ApiSendRoute: ApiSendRoute,
   ImagesSplatRoute: ImagesSplatRoute,
+  ApiProjectDemoOpenRoute: ApiProjectDemoOpenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
