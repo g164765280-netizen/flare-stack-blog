@@ -33,5 +33,5 @@ ENVIRONMENT=dev
 # 创建无权限的 Fine-grained token: https://github.com/settings/personal-access-tokens
 # GITHUB_TOKEN=your-github-token
 
-# 已独立部署的 RS-Agent 工作台地址。管理员点击「项目演示」时跳转到此处。
+# 已独立部署的 RS-Agent 工作台 HTTPS 地址。留空时，科研 Agent 打开本机 3086 端口。
 # RS_AGENT_WORKBENCH_URL=https://workbench.example.com/

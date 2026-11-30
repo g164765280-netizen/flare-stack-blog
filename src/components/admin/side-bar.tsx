@@ -183,7 +183,6 @@ export function SideBar({
             <Link
               key={item.path}
               to={item.path}
-              reloadDocument={item.path === "/admin/project-demo"}
               onClick={closeMobileSidebar}
               activeOptions={{ exact: item.exact, includeSearch: false }}
               title={item.label}
