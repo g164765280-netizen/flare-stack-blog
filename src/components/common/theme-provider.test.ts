@@ -46,6 +46,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it("follows an OS colour-scheme change while the theme is system", () => {
+  localStorage.setItem("ui-theme", "system");
   const colorScheme = fakeColorScheme(false);
   const appTheme = renderWithTheme();
   expect(appTheme()).toBe("light");
