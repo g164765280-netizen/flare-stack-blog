@@ -1,0 +1,70 @@
+name: Deploy RS-Agent expert
+
+on:
+  push:
+    branches: [deploy/rs-agent-expert]
+    paths:
+      - 'project-demo/**'
+      - '.github/workflows/rs-agent-cloud.yml'
+  create:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rs-agent-expert-cloud
+
+jobs:
+  expert:
+    if: >-
+      github.repository == 'g164765280-netizen/flare-stack-blog' &&
+      github.ref == 'refs/heads/deploy/rs-agent-expert' &&
+      (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Index public papers and pinned repository files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install pypdf==7.0.1
+          mkdir -p "$RUNNER_TEMP/expert/pdfs"
+          for paper in 2502.12604v1 2103.00208v3; do
+            curl -fLsS --retry 3 --retry-all-errors --max-time 45 "https://arxiv.org/pdf/$paper" -o "$RUNNER_TEMP/expert/pdfs/$paper.pdf"
+          done
+          python project-demo/prepare.py project-demo/sources.json "$RUNNER_TEMP/expert/sources.json" --pdf-dir "$RUNNER_TEMP/expert/pdfs"
+          python project-demo/ingest.py "$RUNNER_TEMP/expert/sources.json" "$RUNNER_TEMP/expert/index.sqlite"
+          python project-demo/export-d1.py "$RUNNER_TEMP/expert/index.sqlite" "$RUNNER_TEMP/expert/index.sql"
+          node --check project-demo/worker.mjs
+      - name: Resolve isolated Cloudflare resources
+        id: cloud
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python project-demo/cloud-config.py
+      - name: Deploy evidence database and Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RS_EXPERT_TOKEN: ${{ secrets.RS_EXPERT_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$RS_EXPERT_TOKEN"
+          npm exec --yes --package=wrangler@4.169.1 -- wrangler d1 execute rs-agent-expert-blog --remote --file "$RUNNER_TEMP/expert/index.sql" --config project-demo/wrangler.deploy.json
+          npm exec --yes --package=wrangler@4.169.1 -- wrangler deploy --config project-demo/wrangler.deploy.json --keep-vars
+          printf '%s' "$RS_EXPERT_TOKEN" | npm exec --yes --package=wrangler@4.169.1 -- wrangler secret put RS_EXPERT_TOKEN --config project-demo/wrangler.deploy.json
+      - name: Verify real cloud evidence and generated answer
+        env:
+          EXPERT_ENDPOINT: ${{ steps.cloud.outputs.endpoint }}
+          RS_EXPERT_TOKEN: ${{ secrets.RS_EXPERT_TOKEN }}
+        run: |
+          printf 'Expert endpoint: %s\n' "$EXPERT_ENDPOINT"
+          python project-demo/smoke.py

@@ -7,6 +7,14 @@ import { ThemeProvider, useTheme } from "./theme-provider";
 // The theme script only matters during SSR and needs a router.
 vi.mock("@tanstack/react-router", () => ({ ScriptOnce: () => null }));
 
+// The node test config does not apply TanStack Start's client transform.
+vi.mock("@tanstack/react-start", () => ({
+  createClientOnlyFn: <T>(fn: T) => fn,
+  createIsomorphicFn: () => ({
+    server: () => ({ client: <T>(fn: T) => fn }),
+  }),
+}));
+
 /** A stand-in for the OS `prefers-color-scheme: dark` query. */
 function fakeColorScheme(initiallyDark: boolean) {
   const listeners = new Set<() => void>();
@@ -46,6 +54,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it("follows an OS colour-scheme change while the theme is system", () => {
+  localStorage.setItem("ui-theme", "system");
   const colorScheme = fakeColorScheme(false);
   const appTheme = renderWithTheme();
   expect(appTheme()).toBe("light");
